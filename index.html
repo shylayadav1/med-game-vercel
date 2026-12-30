@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ClueClinic — Junior Medical Detective</title>
+  <link rel="stylesheet" href="styles/main.css">
+  <script src="src/data/conditions.js" defer></script>
+  <script src="src/engine/daily.js" defer></script>
+  <script src="src/engine/game.js" defer></script>
+  <script src="src/ui/storage.js" defer></script>
+  <script src="src/ui/app.js" defer></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="42" height="42" viewBox="0 0 42 42" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="2" y="2" width="38" height="38" rx="12" fill="#DFF5F0" stroke="#0E7C74" stroke-width="2"/>
+            <rect x="10" y="9" width="22" height="25" rx="4" fill="#FFFFFF" stroke="#153243" stroke-width="1.8"/>
+            <rect x="16" y="6" width="10" height="5" rx="2.5" fill="#FFF8E7" stroke="#153243" stroke-width="1.6"/>
+            <circle cx="21" cy="20" r="6.5" fill="#FDEEEB"/>
+            <path d="M21 16.5V23.5M17.5 20H24.5" stroke="#A93B2E" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M14.5 29H27.5" stroke="#0E7C74" stroke-width="1.8" stroke-linecap="round"/>
+            <circle cx="32.5" cy="10.5" r="3" fill="#FFF8E7" stroke="#9A5306" stroke-width="1.4"/>
+          </svg>
+        </span>
+        <div class="brand-text">
+          <h1 class="brand-title">ClueClinic</h1>
+          <p class="brand-subtitle">Junior Medical Detective · Daily Case</p>
+        </div>
+      </div>
+
+      <nav class="header-actions" aria-label="Game navigation">
+        <button type="button" class="nav-btn" id="how-to-play-btn" data-testid="how-to-play-btn">
+          How to Play
+        </button>
+        <button type="button" class="nav-btn" id="stats-btn" data-testid="stats-btn">
+          Stats
+        </button>
+        <button type="button" class="nav-btn nav-btn-accent" id="practice-btn" data-testid="practice-btn">
+          Practice
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page-main">
+    <div class="case-bar">
+      <div class="case-meta" id="case-header" data-testid="case-header">Loading case...</div>
+      <div class="guess-pips" id="guess-pips" aria-hidden="true"></div>
+      <div class="guesses-counter" id="guesses-counter" data-testid="guesses-counter">Guesses: 0 / 6</div>
+    </div>
+
+    <div class="status-banner" id="status-banner" role="status" aria-live="polite" hidden></div>
+
+    <div class="clinic-grid">
+      <section class="case-sheet" aria-label="Patient Case Sheet">
+        <div class="clipboard-clip" aria-hidden="true">
+          <svg width="96" height="22" viewBox="0 0 96 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="34" y="1" width="28" height="12" rx="6" fill="#E3F4EE" stroke="#6C9188" stroke-width="1.8"/>
+            <circle cx="48" cy="7" r="2.5" fill="#0E7C74"/>
+            <rect x="10" y="8" width="76" height="12" rx="5" fill="#F4FBF9" stroke="#6C9188" stroke-width="1.8"/>
+            <line x1="20" y1="14" x2="76" y2="14" stroke="#CFE3DD" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+
+        <div class="patient-block">
+          <div class="patient-header">
+            <span class="patient-avatar" aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="14" cy="14" r="13" fill="#FFF8E7" stroke="#F3DDA8" stroke-width="1.6"/>
+                <path d="M9.5 11.5V14.5C9.5 17 11.5 19 14 19C16.5 19 18.5 17 18.5 14.5V11.5" stroke="#0E7C74" stroke-width="1.8" stroke-linecap="round"/>
+                <circle cx="9.5" cy="10.5" r="1.4" fill="#153243"/>
+                <circle cx="18.5" cy="10.5" r="1.4" fill="#153243"/>
+                <path d="M14 19V21.5C14 22.6 14.9 23.5 16 23.5H17.5" stroke="#153243" stroke-width="1.6" stroke-linecap="round"/>
+                <circle cx="19" cy="23.5" r="2" fill="#FDEEEB" stroke="#A93B2E" stroke-width="1.4"/>
+              </svg>
+            </span>
+            <span class="section-label">Patient Check-In Note</span>
+          </div>
+          <p class="patient-context" id="patient-context" data-testid="patient-context"></p>
+        </div>
+
+        <div class="clues-block">
+          <div class="clues-header">
+            <span class="section-label">Clinic Clues</span>
+            <span class="clues-progress" id="clues-progress">1 of 5 clues unlocked</span>
+          </div>
+          <ol class="clues-list" id="clues-list">
+            <li class="clue-item" id="clue-item-1" data-testid="clue-item-1"></li>
+            <li class="clue-item" id="clue-item-2" data-testid="clue-item-2"></li>
+            <li class="clue-item" id="clue-item-3" data-testid="clue-item-3"></li>
+            <li class="clue-item" id="clue-item-4" data-testid="clue-item-4"></li>
+            <li class="clue-item" id="clue-item-5" data-testid="clue-item-5"></li>
+          </ol>
+        </div>
+      </section>
+
+      <div class="desk-column">
+        <section class="diagnosis-panel" id="diagnosis-panel" aria-label="Make a diagnosis">
+          <form class="guess-form" id="guess-form" novalidate>
+            <label class="field-label" for="guess-input">Your Diagnosis</label>
+            <div class="combobox-wrap" id="combobox-wrap">
+              <input
+                type="text"
+                id="guess-input"
+                class="guess-input"
+                data-testid="guess-input"
+                placeholder="Search a condition (e.g. cold, asthma, earache)..."
+                aria-label="Guess a medical condition"
+                role="combobox"
+                aria-autocomplete="list"
+                aria-expanded="false"
+                aria-controls="autocomplete-listbox"
+                aria-activedescendant=""
+                autocomplete="off"
+                spellcheck="false"
+              >
+              <ul
+                id="autocomplete-listbox"
+                class="autocomplete-list"
+                role="listbox"
+                aria-label="Matching conditions"
+                data-testid="autocomplete-list"
+                hidden
+              ></ul>
+            </div>
+
+            <p class="inline-feedback" id="input-feedback" role="status" aria-live="polite" hidden></p>
+
+            <div class="action-row">
+              <button type="submit" class="btn btn-primary" id="submit-guess-btn" data-testid="submit-guess-btn">
+                Check Diagnosis
+              </button>
+              <button type="button" class="btn btn-secondary" id="skip-clue-btn" data-testid="skip-clue-btn">
+                Unlock Next Clue (uses 1 guess)
+              </button>
+            </div>
+          </form>
+
+          <div class="browse-section">
+            <button
+              type="button"
+              class="browse-toggle-btn"
+              id="browse-toggle-btn"
+              data-testid="browse-toggle-btn"
+              aria-expanded="false"
+              aria-controls="browse-drawer"
+            >
+              <span>Explore conditions by body system</span>
+              <span class="browse-chevron" aria-hidden="true">▾</span>
+            </button>
+            <div class="browse-drawer" id="browse-drawer" hidden></div>
+          </div>
+        </section>
+
+        <section class="outcome-panel" id="outcome-panel" data-testid="outcome-panel" aria-label="Doctor's Note" hidden></section>
+
+        <section class="history-section" id="history-section" aria-label="Differential Guess History" hidden>
+          <div class="history-header">
+            <h2 class="history-title">Differential Notes</h2>
+            <span class="history-legend">Match System, Cause &amp; Contagious clues to narrow it down</span>
+          </div>
+          <ul class="guess-history" id="guess-history" data-testid="guess-history"></ul>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <div class="modal-backdrop" id="how-to-play-modal" role="dialog" aria-modal="true" aria-labelledby="how-to-play-title" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title" id="how-to-play-title">How to Play ClueClinic</h2>
+        <button type="button" class="modal-close-btn" data-close-modal="how-to-play-modal" aria-label="Close How to Play">×</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-intro">
+          Put on your junior detective badge! Read the patient check-in note and clinic clues to solve the diagnosis in <strong>6 guesses or fewer</strong>.
+        </p>
+        <ol class="howto-steps">
+          <li>
+            <strong>Examine the clues:</strong> You begin with the Patient Check-In Note and Clue 1. Each wrong guess—or clicking <em>Unlock Next Clue</em>—reveals the next clue (up to 5 clues).
+          </li>
+          <li>
+            <strong>Compare Differential Notes:</strong> Every guess compares three medical traits against today's case:
+            <ul class="howto-traits">
+              <li><span class="pill-sample pill-match">System ✓</span> Same body system (such as Respiratory or Digestive).</li>
+              <li><span class="pill-sample pill-match">Cause ✓</span> Same kind of cause (such as Viral, Bacterial, or Allergy).</li>
+              <li><span class="pill-sample pill-match">Contagious ✓</span> Whether it can spread from person to person.</li>
+            </ul>
+            You will also see any <strong>Shared symptoms</strong> to help rule conditions in or out.
+          </li>
+          <li>
+            <strong>Explore &amp; practice:</strong> Need ideas? Open <em>Explore conditions by body system</em> under the diagnosis box, or play extra cases anytime using <em>Practice</em>.
+          </li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="stats-modal" role="dialog" aria-modal="true" aria-labelledby="stats-title" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title" id="stats-title">Your Clinic Stats</h2>
+        <button type="button" class="modal-close-btn" data-close-modal="stats-modal" aria-label="Close Stats">×</button>
+      </div>
+      <div class="modal-body" id="stats-modal-body"></div>
+    </div>
+  </div>
+</body>
+</html>
